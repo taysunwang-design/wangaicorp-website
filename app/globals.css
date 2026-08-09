@@ -1088,10 +1088,12 @@ a {
 .office-login-form button:hover,
 .platform-card button:hover {
   background: rgba(158, 188, 164, 0.22);
-}.office-page {
+}
+
+.office-page {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 214px minmax(0, 1fr);
   background:
     linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.78)),
     url("/bg-stone.png");
@@ -1102,18 +1104,28 @@ a {
 
 .office-sidebar {
   min-height: 100vh;
-  padding: 24px 18px;
+  padding: 20px 14px;
   border-right: 1px solid rgba(158, 188, 164, 0.18);
   background: rgba(5, 7, 6, 0.72);
   backdrop-filter: blur(16px);
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 16px;
+}
+
+.office-mobile-bar,
+.office-sidebar-close,
+.office-sidebar-backdrop,
+.office-rail-toggle {
+  display: none;
 }
 
 .office-brand {
-  padding: 8px 8px 18px;
+  padding: 6px 8px 14px;
   border-bottom: 1px solid rgba(158, 188, 164, 0.16);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .office-logo {
@@ -1133,7 +1145,7 @@ a {
 .office-nav {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 2px;
 }
 
 .office-nav button {
@@ -1141,7 +1153,7 @@ a {
   text-align: left;
   color: rgba(255, 255, 255, 0.72);
   background: transparent;
-  padding: 11px 12px;
+  padding: 8px 10px;
   border-radius: 12px;
   cursor: pointer;
   font-size: 14px;
@@ -1151,32 +1163,6 @@ a {
 .office-nav-active {
   background: rgba(158, 188, 164, 0.14) !important;
   color: white !important;
-}
-
-.office-user-box {
-  margin-top: auto;
-  padding: 14px;
-  border: 1px solid rgba(158, 188, 164, 0.16);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.04);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.office-user-box span {
-  color: rgba(158, 188, 164, 0.85);
-  font-size: 13px;
-}
-
-.office-user-box button {
-  margin-top: 8px;
-  border: 1px solid rgba(158, 188, 164, 0.4);
-  background: rgba(158, 188, 164, 0.08);
-  color: white;
-  border-radius: 999px;
-  padding: 9px 12px;
-  cursor: pointer;
 }
 
 .office-main {
@@ -1207,18 +1193,47 @@ a {
 }
 
 .office-header-user {
-  min-width: 230px;
-  padding: 14px 16px;
+  min-width: 290px;
+  padding: 10px 12px 10px 14px;
   border-radius: 16px;
   border: 1px solid rgba(158, 188, 164, 0.16);
   background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.office-header-user-copy {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
+.office-header-user-copy span,
+.office-header-user-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .office-header-user small {
   color: rgba(255, 255, 255, 0.58);
+}
+
+.office-header-user button {
+  flex: 0 0 auto;
+  border: 1px solid rgba(158, 188, 164, 0.4);
+  background: rgba(158, 188, 164, 0.08);
+  color: white;
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.office-header-user button:hover {
+  background: rgba(158, 188, 164, 0.18);
 }
 
 .office-summary-grid {
@@ -1310,13 +1325,92 @@ a {
   line-height: 1.7;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .office-page {
-    grid-template-columns: 1fr;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
   }
 
   .office-sidebar {
-    min-height: auto;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1300;
+    width: 56px;
+    min-height: 100dvh;
+    padding: 14px 8px;
+    overflow: visible;
+    transition: width 180ms ease, box-shadow 180ms ease;
+  }
+
+  .office-sidebar.is-open {
+    width: min(248px, calc(100vw - 32px));
+    overflow-y: auto;
+    box-shadow: 24px 0 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .office-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1290;
+    display: block;
+    border: 0;
+    background: rgba(0, 0, 0, 0.64);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+
+  .office-sidebar-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .office-brand {
+    display: block;
+    margin-top: 38px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 120ms ease;
+  }
+
+  .office-sidebar.is-open .office-brand,
+  .office-sidebar.is-open .office-nav {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .office-nav {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 120ms ease;
+  }
+
+  .office-rail-toggle {
+    position: absolute;
+    top: 50%;
+    right: -15px;
+    transform: translateY(-50%);
+    z-index: 1;
+    display: grid;
+    width: 30px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid rgba(158, 188, 164, 0.28);
+    border-radius: 0 12px 12px 0;
+    color: white;
+    background: rgba(12, 16, 13, 0.98);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .office-main {
+    grid-column: 2;
+    min-width: 0;
+    padding: 22px 24px 36px;
   }
 
   .office-summary-grid,
@@ -1327,22 +1421,178 @@ a {
   .office-header {
     flex-direction: column;
   }
-}.office-login-note {
+
+  .office-header-user {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .office-main {
+    padding: 18px 16px 28px;
+  }
+
+  .office-summary-grid,
+  .office-content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .office-header {
+    flex-direction: column;
+  }
+
+  .office-header-user {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.office-login-note {
   margin-top: 18px;
   color: rgba(255, 255, 255, 0.58);
   font-size: 13px;
   line-height: 1.6;
 }
 
+.office-access-locked {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  color: white;
+  background: #050706;
+}
+
+.office-access-locked-card {
+  width: min(100%, 620px);
+  padding: 40px;
+  border: 1px solid rgba(158, 188, 164, 0.22);
+  border-radius: 24px;
+  background: rgba(10, 12, 11, 0.94);
+}
+
+.office-access-locked-card h1 {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 5vw, 54px);
+}
+
+.office-access-locked-card > p:not(.office-label) {
+  color: rgba(255, 255, 255, 0.68);
+  line-height: 1.7;
+}
+
+.office-access-locked-card a {
+  display: inline-flex;
+  margin-top: 12px;
+  color: rgb(198, 224, 205);
+}
+
+.secure-web-login {
+  display: grid;
+  place-items: center;
+  padding: 8px 24px 72px;
+}
+
 .office-login-note strong {
   color: rgba(198, 224, 205, 0.95);
-}.office-mail-list {
+}
+
+.office-mail-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
+.office-mail-workspace {
+  display: grid;
+  gap: 16px;
+}
+
+.office-mail-workspace.has-selection {
+  grid-template-columns: minmax(280px, 0.72fr) minmax(0, 1.28fr);
+  align-items: start;
+}
+
+.office-mail-list-panel,
+.office-mail-reader {
+  min-width: 0;
+}
+
+.office-mail-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+  padding: 0 2px 10px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+}
+
+.office-mail-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: rgba(255, 255, 255, 0.64);
+  cursor: pointer;
+}
+
+.office-mail-select-all span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.office-mail-select-all input,
+.office-mail-select-message input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: rgb(198, 224, 205);
+  cursor: pointer;
+}
+
+.office-mail-select-all input:disabled,
+.office-mail-select-message input:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.office-mail-list-title {
+  display: block;
+  min-width: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.office-mail-count {
+  flex: 0 0 auto;
+  display: inline-grid;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  place-items: center;
+  border: 1px solid rgba(158, 188, 164, 0.2);
+  border-radius: 999px;
+  color: rgba(198, 224, 205, 0.9);
+  background: rgba(158, 188, 164, 0.08);
+  font-size: 12px;
+  line-height: 1;
+}
+
 .office-mail-item {
+  width: 100%;
+  appearance: none;
+  font: inherit;
+  text-align: left;
   display: flex;
   justify-content: space-between;
   gap: 18px;
@@ -1350,6 +1600,34 @@ a {
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(158, 188, 164, 0.12);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.office-mail-item:hover,
+.office-mail-item:focus-visible,
+.office-mail-item.is-selected {
+  border-color: rgba(158, 188, 164, 0.42);
+  background: rgba(158, 188, 164, 0.11);
+}
+
+.office-mail-item:hover {
+  transform: translateY(-1px);
+}
+
+.office-mail-item:focus-visible {
+  outline: 2px solid rgba(198, 224, 205, 0.75);
+  outline-offset: 2px;
+}
+
+.office-mail-item.is-unread {
+  border-color: rgba(158, 188, 164, 0.32);
+  background: rgba(158, 188, 164, 0.075);
 }
 
 .office-mail-item strong {
@@ -1372,11 +1650,1156 @@ a {
 .office-mail-item small {
   white-space: nowrap;
   color: rgba(198, 224, 205, 0.9);
-}.office-panel-subtitle {
+}
+
+.office-mail-open-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: auto;
+  color: rgba(198, 224, 205, 0.88);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.office-mail-open-label span {
+  color: inherit;
+  font-size: 14px;
+  transition: transform 160ms ease;
+}
+
+.office-mail-item:hover .office-mail-open-label span,
+.office-mail-item:focus-visible .office-mail-open-label span {
+  transform: translateX(2px);
+}
+
+.office-mail-header {
+  align-items: flex-start;
+}
+
+.office-mail-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 280px));
+  align-items: stretch;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(158, 188, 164, 0.14);
+}
+
+.office-mailbox-tab {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 13px 15px;
+  border: 1px solid rgba(158, 188, 164, 0.2);
+  border-radius: 15px;
+  color: rgba(255, 255, 255, 0.76);
+  background: rgba(255, 255, 255, 0.025);
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.office-mailbox-tab strong {
+  color: inherit;
+  font-size: 14px;
+}
+
+.office-mailbox-tab small {
+  display: block;
+  width: 100%;
+  color: rgba(255, 255, 255, 0.5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.office-mailbox-tab-status {
+  color: rgba(198, 224, 205, 0.78);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.office-mailbox-tab.is-active {
+  color: white;
+  border-color: rgba(158, 188, 164, 0.48);
+  background: rgba(158, 188, 164, 0.13);
+}
+
+.office-mailbox-tab.is-disabled {
+  opacity: 0.52;
+}
+
+.office-mail-reader {
+  position: sticky;
+  top: 22px;
+  padding: 20px;
+  border: 1px solid rgba(158, 188, 164, 0.22);
+  border-radius: 18px;
+  background: rgba(7, 10, 8, 0.82);
+}
+
+.office-mail-reader-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(158, 188, 164, 0.15);
+}
+
+.office-mail-reader-header h2 {
+  margin: 12px 0 8px;
+  font-size: clamp(20px, 2.2vw, 28px);
+  line-height: 1.2;
+}
+
+.office-mail-reader-header p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.office-mail-reader-back {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  color: rgba(198, 224, 205, 0.9);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.office-mail-reader-back:hover,
+.office-mail-reader-back:focus-visible {
+  color: white;
+  text-decoration: underline;
+}
+
+.office-mail-reader-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  color: rgba(198, 224, 205, 0.78);
+}
+
+.office-mail-message-body {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.office-mail-controls,
+.office-mail-controls form,
+.office-mail-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.office-mail-controls a,
+.office-mail-header > a {
+  border: 1px solid rgba(158, 188, 164, 0.38);
+  background: rgba(158, 188, 164, 0.08);
+  color: white;
+  border-radius: 999px;
+  padding: 9px 13px;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.office-mail-sender-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.office-mail-sender-row p {
+  margin: 0;
+}
+
+.office-mail-sender-row span {
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 12px;
+}
+
+.office-mail-meta {
+  align-items: flex-end;
+  flex-direction: column;
+}
+
+.office-mail-notice,
+.office-mail-error {
+  padding: 13px 15px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.office-mail-notice {
+  color: rgba(198, 224, 205, 0.96);
+  border: 1px solid rgba(158, 188, 164, 0.24);
+  background: rgba(158, 188, 164, 0.08);
+}
+
+.office-mail-error {
+  color: rgba(255, 218, 218, 0.95);
+  border: 1px solid rgba(255, 116, 116, 0.2);
+  background: rgba(160, 34, 34, 0.12);
+}
+
+.office-mail-browser {
+  display: grid;
+  grid-template-columns: 154px minmax(0, 1fr);
+  gap: 18px;
+  padding-top: 2px;
+}
+
+.office-mail-folders {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid rgba(158, 188, 164, 0.14);
+  border-radius: 16px;
+  background: rgba(5, 8, 6, 0.5);
+  align-self: start;
+}
+
+.office-mail-folders button {
+  appearance: none;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.66);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  text-align: left;
+}
+
+.office-mail-folders button:hover,
+.office-mail-folders button:focus-visible {
+  color: white;
+  background: rgba(158, 188, 164, 0.08);
+}
+
+.office-mail-folders button:focus-visible {
+  outline: 2px solid rgba(198, 224, 205, 0.68);
+  outline-offset: 1px;
+}
+
+.office-mail-folders button.is-active {
+  color: white;
+  background: rgba(158, 188, 164, 0.16);
+}
+
+.office-mail-folders button strong {
+  flex: 0 0 auto;
+  min-width: 21px;
+  height: 21px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: #071008;
+  background: rgb(198, 224, 205);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.office-mail-folder-content {
+  min-width: 0;
+}
+
+.office-mail-folder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.office-mail-folder-header h2,
+.office-mail-folder-header p {
+  margin: 0;
+}
+
+.office-mail-folder-header h2 {
+  font-size: 20px;
+}
+
+.office-mail-folder-header p {
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+}
+
+.office-mail-folder-header button {
+  appearance: none;
+  padding: 8px 12px;
+  border: 1px solid rgba(158, 188, 164, 0.32);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.84);
+  background: rgba(158, 188, 164, 0.06);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.office-mail-folder-header button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.office-mail-folder-actions,
+.office-mail-folder-actions form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.office-mail-list {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid rgba(158, 188, 164, 0.16);
+  border-radius: 14px;
+  background: rgba(6, 9, 7, 0.46);
+}
+
+.office-mail-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  border-bottom: 1px solid rgba(158, 188, 164, 0.1);
+  transition: background 140ms ease;
+}
+
+.office-mail-row:last-child {
+  border-bottom: 0;
+}
+
+.office-mail-row.is-checked {
+  background: rgba(158, 188, 164, 0.1);
+}
+
+.office-mail-select-message {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.office-mail-item {
+  display: grid;
+  grid-template-columns: 8px minmax(118px, 174px) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 11px;
+  min-height: 48px;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  background: transparent;
+  transition: background 140ms ease;
+}
+
+.office-mail-item:last-child {
+  border-bottom: 0;
+}
+
+.office-mail-bulk-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 14px;
+  padding: 10px;
+  border: 1px solid rgba(158, 188, 164, 0.2);
+  border-radius: 14px;
+  background: rgba(7, 11, 8, 0.68);
+}
+
+.office-mail-bulk-actions strong {
+  margin-right: 2px;
+  color: rgba(198, 224, 205, 0.94);
+  font-size: 12px;
+}
+
+.office-mail-bulk-actions button,
+.office-wanda-review button {
+  appearance: none;
+  padding: 7px 10px;
+  border: 1px solid rgba(158, 188, 164, 0.3);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.84);
+  background: rgba(158, 188, 164, 0.06);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.office-mail-bulk-actions button:hover,
+.office-mail-bulk-actions button:focus-visible,
+.office-wanda-review button:hover,
+.office-wanda-review button:focus-visible {
+  color: white;
+  border-color: rgba(198, 224, 205, 0.65);
+  background: rgba(158, 188, 164, 0.13);
+}
+
+.office-mail-bulk-actions button:disabled {
+  cursor: wait;
+  opacity: 0.52;
+}
+
+.office-mail-bulk-actions button.is-danger {
+  color: rgba(255, 210, 210, 0.92);
+  border-color: rgba(255, 116, 116, 0.26);
+}
+
+.office-mail-bulk-actions button.is-wanda {
+  color: #071008;
+  border-color: rgba(198, 224, 205, 0.9);
+  background: rgb(198, 224, 205);
+}
+
+.office-mail-bulk-actions button.is-wanda:hover,
+.office-mail-bulk-actions button.is-wanda:focus-visible {
+  color: #071008;
+  background: white;
+}
+
+.office-mail-bulk-actions button.is-clear {
+  margin-left: auto;
+  color: rgba(255, 255, 255, 0.56);
+  border-color: transparent;
+  background: transparent;
+}
+
+.office-wanda-review {
+  margin-bottom: 16px;
+  padding: 17px;
+  border: 1px solid rgba(198, 224, 205, 0.34);
+  border-radius: 17px;
+  background:
+    linear-gradient(135deg, rgba(158, 188, 164, 0.12), rgba(6, 9, 7, 0.7));
+}
+
+.office-wanda-review-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.office-wanda-review-header span {
+  color: rgba(198, 224, 205, 0.86);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.office-wanda-review-header h2 {
+  margin: 4px 0 5px;
+  font-size: 20px;
+}
+
+.office-wanda-review-header p,
+.office-wanda-review-safety {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.office-wanda-review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.office-wanda-review-grid > div {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(158, 188, 164, 0.13);
+  border-radius: 13px;
+  background: rgba(3, 6, 4, 0.35);
+}
+
+.office-wanda-review-grid strong {
+  font-size: 12px;
+}
+
+.office-wanda-review-grid ul {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0 0;
+  padding-left: 17px;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.office-wanda-review-grid li span {
+  display: block;
+  color: rgba(198, 224, 205, 0.72);
+  font-size: 10px;
+}
+
+.office-wanda-review-safety {
+  margin-top: 13px;
+  color: rgba(198, 224, 205, 0.78);
+}
+
+.office-mail-item:hover {
+  transform: none;
+}
+
+.office-mail-item:hover,
+.office-mail-item:focus-visible,
+.office-mail-item.is-selected {
+  border-color: rgba(158, 188, 164, 0.1);
+  background: rgba(158, 188, 164, 0.11);
+}
+
+.office-mail-item.is-unread {
+  border-color: rgba(158, 188, 164, 0.1);
+  background: rgba(158, 188, 164, 0.055);
+}
+
+.office-mail-row-unread {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.office-mail-item.is-unread .office-mail-row-unread {
+  background: rgb(198, 224, 205);
+  box-shadow: 0 0 0 3px rgba(158, 188, 164, 0.1);
+}
+
+.office-mail-row-sender,
+.office-mail-row-copy,
+.office-mail-row-copy strong,
+.office-mail-row-copy span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.office-mail-row-sender {
+  color: rgba(255, 255, 255, 0.78) !important;
+  font-size: 12px !important;
+  font-weight: 650;
+}
+
+.office-mail-row-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.office-mail-row-copy strong {
+  flex: 0 1 auto;
+  display: inline;
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.office-mail-row-copy span {
+  flex: 1 1 140px;
+  color: rgba(255, 255, 255, 0.44);
+  font-size: 12px;
+}
+
+.office-mail-row-attachment {
+  color: rgba(198, 224, 205, 0.72) !important;
+  font-size: 10px !important;
+}
+
+.office-mail-item time {
+  white-space: nowrap;
+  color: rgba(198, 224, 205, 0.74);
+  font-size: 11px;
+}
+
+.office-mail-toast {
+  position: fixed;
+  z-index: 80;
+  top: 20px;
+  right: 22px;
+  width: min(360px, calc(100vw - 32px));
+  display: grid;
+  gap: 3px;
+  padding: 14px 16px;
+  border: 1px solid rgba(158, 188, 164, 0.48);
+  border-radius: 15px;
+  color: white;
+  background: rgba(9, 14, 10, 0.97);
+  box-shadow: 0 18px 54px rgba(0, 0, 0, 0.42);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.office-mail-toast span {
+  color: rgba(198, 224, 205, 0.84);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.office-mail-toast strong,
+.office-mail-toast small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.office-mail-toast small {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+@media (max-width: 980px) {
+  .office-mail-browser {
+    grid-template-columns: 1fr;
+  }
+
+  .office-mail-folders {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .office-mail-folders button {
+    flex: 0 0 auto;
+    min-width: 96px;
+  }
+
+  .office-mail-workspace.has-selection {
+    grid-template-columns: 1fr;
+  }
+
+  .office-mail-reader {
+    position: static;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 680px) {
+  .office-mail-tabs {
+    grid-template-columns: 1fr;
+  }
+
+  .office-mail-header,
+  .office-mail-reader-header {
+    flex-direction: column;
+  }
+
+  .office-mail-item {
+    grid-template-columns: 8px minmax(92px, 0.7fr) minmax(0, 1.3fr) auto;
+  }
+
+  .office-mail-row-attachment {
+    display: none;
+  }
+
+  .office-mail-meta {
+    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .office-mail-reader-meta {
+    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .office-wanda-review-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .office-mail-item {
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .office-mail-row {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+
+  .office-mail-bulk-actions button.is-clear {
+    margin-left: 0;
+  }
+
+  .office-wanda-review-header {
+    flex-direction: column;
+  }
+
+  .office-mail-row-copy {
+    grid-column: 2 / -1;
+  }
+
+  .office-mail-row-copy span {
+    display: none;
+  }
+
+  .office-mail-folder-header {
+    align-items: flex-start;
+  }
+}
+
+.office-panel-subtitle {
   margin: 6px 0 0;
   color: rgba(255, 255, 255, 0.56);
   font-size: 13px;
   line-height: 1.6;
+}
+
+.office-finance-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.office-finance-summary .office-stat-card strong {
+  overflow-wrap: anywhere;
+}
+
+.office-finance-register-header {
+  align-items: flex-start;
+}
+
+.office-finance-header-actions,
+.office-finance-form-actions,
+.office-finance-status-actions > div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.office-finance-primary-button,
+.office-finance-secondary-button,
+.office-finance-status-actions button {
+  min-height: 38px;
+  border: 1px solid rgba(158, 188, 164, 0.3);
+  border-radius: 999px;
+  padding: 0 15px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.office-finance-primary-button {
+  background: rgba(193, 218, 199, 0.94);
+  color: #08100a;
+}
+
+.office-finance-secondary-button,
+.office-finance-status-actions button {
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(217, 235, 221, 0.94);
+}
+
+.office-finance-primary-button:disabled,
+.office-finance-secondary-button:disabled,
+.office-finance-status-actions button:disabled {
+  cursor: wait;
+  opacity: 0.52;
+}
+
+.office-finance-status-actions button.is-danger {
+  border-color: rgba(224, 99, 99, 0.36);
+  color: rgba(255, 179, 179, 0.95);
+}
+
+.office-finance-error {
+  margin-top: 16px;
+  border: 1px solid rgba(224, 99, 99, 0.36);
+  border-radius: 14px;
+  background: rgba(224, 99, 99, 0.09);
+  color: rgba(255, 190, 190, 0.96);
+  padding: 12px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.office-finance-create-form {
+  margin: 16px 0 4px;
+  border: 1px solid rgba(158, 188, 164, 0.18);
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.18);
+  padding: 16px;
+}
+
+.office-finance-form-heading strong,
+.office-finance-form-heading span {
+  display: block;
+}
+
+.office-finance-form-heading span {
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.52);
+  font-size: 12px;
+}
+
+.office-finance-form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.office-finance-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.office-finance-form-grid label > span {
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 11px;
+}
+
+.office-finance-form-grid input,
+.office-finance-form-grid select {
+  min-width: 0;
+  height: 42px;
+  border: 1px solid rgba(158, 188, 164, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  color: white;
+  padding: 0 12px;
+  outline: none;
+  font: inherit;
+}
+
+.office-finance-description-field {
+  grid-column: span 2;
+}
+
+.office-finance-security-badge,
+.office-finance-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid rgba(158, 188, 164, 0.28);
+  background: rgba(158, 188, 164, 0.08);
+  color: rgba(210, 232, 214, 0.94);
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.office-finance-filters {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.8fr) repeat(3, minmax(130px, 0.7fr));
+  gap: 10px;
+  margin: 18px 0 14px;
+}
+
+.office-finance-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.office-finance-filters label > span {
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 11px;
+}
+
+.office-finance-filters input,
+.office-finance-filters select {
+  min-width: 0;
+  height: 42px;
+  border: 1px solid rgba(158, 188, 164, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  color: white;
+  padding: 0 12px;
+  outline: none;
+  font: inherit;
+}
+
+.office-finance-filters input:focus,
+.office-finance-filters select:focus {
+  border-color: rgba(158, 188, 164, 0.62);
+}
+
+.office-finance-filters input::placeholder {
+  color: rgba(255, 255, 255, 0.34);
+}
+
+.office-finance-result-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0 14px;
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 12px;
+}
+
+.office-finance-result-line button,
+.office-finance-expand {
+  border: 0;
+  background: transparent;
+  color: rgba(198, 224, 205, 0.95);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.office-finance-table {
+  border: 1px solid rgba(158, 188, 164, 0.14);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.office-finance-table-head,
+.office-finance-record-grid {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.7fr) minmax(230px, 1.45fr) minmax(160px, 0.85fr) minmax(110px, 0.55fr) 76px;
+  gap: 16px;
+  align-items: center;
+}
+
+.office-finance-table-head {
+  padding: 10px 14px;
+  background: rgba(158, 188, 164, 0.07);
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.office-finance-record {
+  border-top: 1px solid rgba(158, 188, 164, 0.11);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.office-finance-table-head + .office-finance-record {
+  border-top: 0;
+}
+
+.office-finance-record-grid {
+  padding: 14px;
+}
+
+.office-finance-record-primary,
+.office-finance-record-context,
+.office-finance-record-amount {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.office-finance-record strong,
+.office-finance-record span,
+.office-finance-record small {
+  overflow-wrap: anywhere;
+}
+
+.office-finance-record-primary > span,
+.office-finance-record-context > span,
+.office-finance-record-amount > span,
+.office-finance-record small {
+  color: rgba(255, 255, 255, 0.54);
+  font-size: 12px;
+}
+
+.office-finance-record-primary > strong,
+.office-finance-record-context > strong,
+.office-finance-record-amount > strong {
+  font-size: 14px;
+}
+
+.office-finance-status-paid,
+.office-finance-status-approved {
+  border-color: rgba(115, 203, 134, 0.38);
+  background: rgba(115, 203, 134, 0.1);
+}
+
+.office-finance-status-pending,
+.office-finance-status-submitted {
+  border-color: rgba(232, 187, 92, 0.36);
+  background: rgba(232, 187, 92, 0.09);
+  color: rgba(248, 216, 151, 0.95);
+}
+
+.office-finance-status-rejected {
+  border-color: rgba(224, 99, 99, 0.36);
+  background: rgba(224, 99, 99, 0.09);
+  color: rgba(255, 179, 179, 0.95);
+}
+
+.office-finance-record-detail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px;
+  border-top: 1px solid rgba(158, 188, 164, 0.11);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.office-finance-record-detail > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.office-finance-record-detail span {
+  color: rgba(255, 255, 255, 0.46);
+  font-size: 11px;
+}
+
+.office-finance-record-detail strong {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.office-finance-status-actions {
+  grid-column: 1 / -1;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid rgba(158, 188, 164, 0.1);
+}
+
+.office-finance-status-actions small {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.office-finance-access-state {
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(232, 187, 92, 0.3);
+  background: rgba(232, 187, 92, 0.08);
+}
+
+.office-finance-access-state.is-restricted {
+  border-color: rgba(224, 99, 99, 0.3);
+  background: rgba(224, 99, 99, 0.08);
+}
+
+.office-finance-access-state p {
+  margin: 7px 0 0;
+  color: rgba(255, 255, 255, 0.62);
+  line-height: 1.6;
+}
+
+@media (max-width: 1200px) {
+  .office-finance-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .office-finance-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .office-finance-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .office-finance-search {
+    grid-column: 1 / -1;
+  }
+
+  .office-finance-table-head {
+    display: none;
+  }
+
+  .office-finance-record-grid {
+    grid-template-columns: minmax(130px, 0.7fr) minmax(210px, 1.4fr) minmax(150px, 0.8fr) minmax(100px, 0.5fr) 70px;
+  }
+}
+
+@media (max-width: 760px) {
+  .office-finance-summary,
+  .office-finance-filters,
+  .office-finance-record-detail,
+  .office-finance-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .office-finance-description-field {
+    grid-column: auto;
+  }
+
+  .office-finance-header-actions {
+    justify-content: flex-start;
+  }
+
+  .office-finance-search {
+    grid-column: auto;
+  }
+
+  .office-finance-register-header,
+  .office-finance-result-line {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .office-finance-record-grid {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+  }
+
+  .office-finance-record-context,
+  .office-finance-record-amount {
+    grid-column: 1 / -1;
+  }
+
+  .office-finance-record-grid > div:nth-child(4) {
+    grid-column: 1;
+  }
+
+  .office-finance-expand {
+    grid-column: 2;
+    grid-row: 1;
+  }
 }
 
 .office-task-board {
@@ -2955,5 +4378,235 @@ a {
 
   .office-ai-input-panel {
     min-width: 0;
+  }
+}
+
+/* RESPONSIVE PUBLIC NAVIGATION */
+
+.logo-text {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.nav-collapsible {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+}
+
+.nav-collapsible .nav-widget-wrap {
+  margin-left: 24px;
+  margin-right: auto;
+}
+
+.nav-main-links,
+.nav-persistent-actions {
+  display: flex;
+  align-items: center;
+}
+
+.nav-main-links {
+  flex: 0 0 auto;
+  gap: 24px;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.nav-main-links a {
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.nav-main-links a:hover {
+  color: #b8d0c0;
+}
+
+.nav-persistent-actions {
+  flex: 0 0 auto;
+  gap: 14px;
+}
+
+.nav-persistent-actions .login-button {
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.nav-account-control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.nav-account-name {
+  display: inline-block;
+  max-width: 120px;
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1500px) {
+  .navbar {
+    gap: 20px;
+    padding: 0 28px;
+  }
+
+  .nav-collapsible {
+    display: none;
+  }
+
+  .mobile-menu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    font-size: 1.45rem;
+    line-height: 1;
+  }
+
+  .nav-collapsible.open {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 24px;
+    width: min(360px, calc(100vw - 48px));
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    padding: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    background: rgba(5, 7, 6, 0.98);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(18px);
+    z-index: 1199;
+  }
+
+  .nav-collapsible.open .nav-widget-wrap,
+  .nav-collapsible.open .nav-widget-group {
+    position: static;
+    left: auto;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .nav-collapsible.open .nav-widget-wrap {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .nav-collapsible.open .nav-widget-group {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .nav-collapsible.open .nav-mini-widget,
+  .nav-collapsible.open .nav-mini-widget:nth-child(3) {
+    display: inline-flex;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .nav-collapsible.open .nav-mini-label {
+    display: inline;
+  }
+
+  .nav-collapsible.open .nav-holiday-ticker {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    overflow: visible;
+    line-height: 1.5;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .nav-collapsible.open .nav-holiday-ticker-inner {
+    display: block;
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  .nav-main-links {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .nav-main-links a {
+    width: 100%;
+    padding: 11px 10px;
+    border-radius: 10px;
+  }
+
+  .nav-main-links a:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+@media (max-width: 560px) {
+  .navbar {
+    height: 72px;
+    gap: 10px;
+    padding: 0 14px;
+  }
+
+  .logo-text {
+    font-size: 0.75rem;
+    letter-spacing: 5px;
+  }
+
+  .nav-persistent-actions {
+    gap: 8px;
+  }
+
+  .nav-persistent-actions .login-button {
+    font-size: 0.82rem;
+  }
+
+  .nav-account-name {
+    max-width: 74px;
+    font-size: 0.82rem;
+  }
+
+  .language-selector {
+    max-width: 58px;
+    padding: 6px 8px;
+  }
+
+  .mobile-menu-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .nav-collapsible.open {
+    right: 12px;
+    width: min(340px, calc(100vw - 24px));
+  }
+
+  .nav-collapsible.open .nav-mini-label {
+    display: none;
   }
 }

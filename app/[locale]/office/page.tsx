@@ -104,8 +104,8 @@ export default function OfficePage() {
 
         <div className="office-stat-card">
           <span>Mail</span>
-          <strong>Zoho</strong>
-          <p>Corporate mail shortcut active.</p>
+          <strong>Mail Center</strong>
+          <p>Secure company inbox inside Office.</p>
         </div>
 
         <div className="office-stat-card">
@@ -122,13 +122,7 @@ export default function OfficePage() {
           </div>
 
           <div className="office-actions">
-            <a
-              href="https://mail.zoho.com"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open Zoho Mail
-            </a>
+            <Link href={`/${locale}/office/mail`}>Open Mail Center</Link>
 
             <Link href={`/${locale}/office/ai`}>Draft Email Reply</Link>
             <Link href={`/${locale}/office/tasks`}>Create Task</Link>
@@ -144,7 +138,7 @@ export default function OfficePage() {
 
           <div className="office-profile">
             <p>
-              <strong>Mail:</strong> Zoho Mail shortcut active
+              <strong>Mail:</strong> Secure internal Mail Center
             </p>
             <p>
               <strong>AI:</strong> Assistant module planned

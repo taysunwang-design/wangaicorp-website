@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useClerk, useUser } from "@clerk/nextjs";
 import { useRouter, useParams, usePathname } from "next/navigation";
-import type { Personnel } from "../../../lib/personnel";
+import { useState } from "react";
 
 type OfficeLayoutProps = {
   children: React.ReactNode;
@@ -21,6 +21,7 @@ const officeLinks = [
   { label: "Contacts", path: "/office/contacts" },
   { label: "Projects", path: "/office/projects" },
   { label: "RFQs", path: "/office/rfqs" },
+  { label: "Finance", path: "/office/finance" },
   { label: "Documents", path: "/office/documents" },
   { label: "Settings", path: "/office/settings" }
 ];
@@ -34,35 +35,45 @@ export default function OfficeLayout({
   const params = useParams();
   const pathname = usePathname();
   const locale = params.locale || "en";
+  const { signOut } = useClerk();
+  const { user } = useUser();
+  const [isNavigationOpen, setIsNavigationOpen] = useState(false);
+  const displayName = user?.fullName || user?.primaryEmailAddress?.emailAddress || "Personnel";
+  const email = user?.primaryEmailAddress?.emailAddress || "";
 
-  const [user, setUser] = useState<Personnel | null>(null);
-
-  useEffect(() => {
-    const savedUser = localStorage.getItem("wangcorp_user");
-
-    if (!savedUser) {
-      router.push(`/${locale}/login`);
-      return;
-    }
-
-    setUser(JSON.parse(savedUser));
-  }, [router, locale]);
-
-  function handleLogout() {
-    localStorage.removeItem("wangcorp_user");
-    router.push(`/${locale}/login`);
-  }
-
-  if (!user) {
-    return null;
+  async function handleLogout() {
+    await signOut({ redirectUrl: `/${locale}/login` });
   }
 
   return (
     <main className="office-page">
-      <aside className="office-sidebar">
+      <button
+        type="button"
+        className={`office-sidebar-backdrop ${isNavigationOpen ? "is-open" : ""}`}
+        aria-label="Close Office navigation"
+        tabIndex={isNavigationOpen ? 0 : -1}
+        onClick={() => setIsNavigationOpen(false)}
+      />
+
+      <aside
+        className={`office-sidebar ${isNavigationOpen ? "is-open" : ""}`}
+        aria-label="Office navigation"
+      >
+        <button
+          type="button"
+          className="office-rail-toggle"
+          aria-label={isNavigationOpen ? "Collapse Office navigation" : "Expand Office navigation"}
+          aria-expanded={isNavigationOpen}
+          onClick={() => setIsNavigationOpen((isOpen) => !isOpen)}
+        >
+          {isNavigationOpen ? "‹" : "›"}
+        </button>
+
         <div className="office-brand">
-          <div className="office-logo">WANG CORP.</div>
-          <div className="office-subtitle">Internal Office</div>
+          <div>
+            <div className="office-logo">WANG CORP.</div>
+            <div className="office-subtitle">Internal Office</div>
+          </div>
         </div>
 
         <nav className="office-nav">
@@ -74,7 +85,10 @@ export default function OfficeLayout({
               <button
                 key={link.path}
                 className={isActive ? "office-nav-active" : ""}
-                onClick={() => router.push(fullPath)}
+                onClick={() => {
+                  setIsNavigationOpen(false);
+                  router.push(fullPath);
+                }}
               >
                 {link.label}
               </button>
@@ -82,11 +96,6 @@ export default function OfficeLayout({
           })}
         </nav>
 
-        <div className="office-user-box">
-          <strong>{user.name}</strong>
-          <span>{user.role}</span>
-          <button onClick={handleLogout}>Log Out</button>
-        </div>
       </aside>
 
       <section className="office-main">
@@ -97,8 +106,13 @@ export default function OfficeLayout({
           </div>
 
           <div className="office-header-user">
-            <span>{user.name}</span>
-            <small>{user.email}</small>
+            <div className="office-header-user-copy">
+              <span>{displayName}</span>
+              <small>{email}</small>
+            </div>
+            <button type="button" onClick={handleLogout}>
+              Log Out
+            </button>
           </div>
         </header>
 
