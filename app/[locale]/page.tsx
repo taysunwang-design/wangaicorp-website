@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import Navbar from "./components/Navbar";
 
@@ -12,7 +13,14 @@ export default function Home() {
 
       <main className="home-page">
         <section className="home-hero">
-          <img src="/logo11.png" alt="WANG CORP." className="home-logo" />
+          <Image
+            src="/logo11.png"
+            alt="WANG CORP."
+            className="home-logo"
+            width={1662}
+            height={946}
+            priority
+          />
 
           <h1 className="home-title">
             {t("title1")}

@@ -16,17 +16,21 @@ export default function NavBusinessClock() {
   const [visitorTimeZone, setVisitorTimeZone] = useState("Local Time");
 
   useEffect(() => {
-    setNow(new Date());
+    const initialTimer = window.setTimeout(() => {
+      setVisitorTimeZone(
+        Intl.DateTimeFormat().resolvedOptions().timeZone || "Local Time"
+      );
+      setNow(new Date());
+    }, 0);
 
-    setVisitorTimeZone(
-      Intl.DateTimeFormat().resolvedOptions().timeZone || "Local Time"
-    );
-
-    const timer = setInterval(() => {
+    const timer = window.setInterval(() => {
       setNow(new Date());
     }, 30000);
 
-    return () => clearInterval(timer);
+    return () => {
+      window.clearTimeout(initialTimer);
+      window.clearInterval(timer);
+    };
   }, []);
 
   if (!now) return null;

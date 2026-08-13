@@ -19,7 +19,10 @@ export default async function WorkspaceEntryPage({
     redirect(`/${locale}/office`);
   }
 
-  if (access.ok && access.account.role === "client") {
+  if (
+    access.ok &&
+    ["client", "supplier", "trader"].includes(access.account.role)
+  ) {
     redirect(`/${locale}/portal`);
   }
 

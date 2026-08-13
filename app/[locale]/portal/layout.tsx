@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { verifyClientPortalAccess } from "../../lib/office-auth";
+import { verifyExternalWorkspaceAccess } from "../../lib/office-auth";
 
 type ClientPortalLayoutProps = Readonly<{
   children: React.ReactNode;
@@ -11,7 +11,7 @@ export default async function ClientPortalLayout({
   params
 }: ClientPortalLayoutProps) {
   const { locale } = await params;
-  const access = await verifyClientPortalAccess();
+  const access = await verifyExternalWorkspaceAccess();
 
   if (!access.ok && access.reason === "unauthenticated") {
     redirect(`/${locale}/login`);
@@ -22,11 +22,11 @@ export default async function ClientPortalLayout({
       <main className="office-access-locked">
         <section className="office-access-locked-card">
           <p className="office-label">Secure access</p>
-          <h1>Client workspace access is locked</h1>
+          <h1>Workspace access is locked</h1>
           <p>
             {access.reason === "unavailable"
               ? "The secure account service is temporarily unavailable. No Client data has been opened."
-              : "This account is not approved for a Client workspace."}
+              : "This account is not approved for a Wang Corp workspace."}
           </p>
           <a href={`/${locale}/login`}>Return to secure sign in</a>
         </section>

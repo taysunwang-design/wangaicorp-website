@@ -577,6 +577,7 @@ export default function MailWorkspaceClient({
             <div className="office-wanda-review-header">
               <div>
                 <span>W.A.N.D.A.</span>
+                <p>Wang Administrative Network &amp; Digital Assistant</p>
                 <h2 id="wanda-mail-review-title">Mail Review</h2>
                 <p>
                   {selectedMessages.length} selected message

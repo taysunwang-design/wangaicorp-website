@@ -1,167 +1,57 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { getOfficeApi } from "../../lib/office-api";
+import { verifyOfficeAccess } from "../../lib/office-auth";
 import OfficeLayout from "./components/OfficeLayout";
 
-type OfficeTask = {
-  id: string;
-  title: string;
-  owner: string;
-  priority: string;
-  status: string;
-  note: string;
-  dueDate: string;
-  relatedTo: string;
-};
+type OfficePageProps = { params: Promise<{ locale: string }> };
 
-type OfficeReminder = {
-  id: string;
-  title: string;
-  owner: string;
-  type: string;
-  priority: string;
-  status: string;
-  reminderDate: string;
-  relatedTo: string;
-  note: string;
-};
-
-export default function OfficePage() {
-  const params = useParams();
-  const locale = typeof params.locale === "string" ? params.locale : "en";
-
-  const [todayTaskCount, setTodayTaskCount] = useState(0);
-  const [totalTaskCount, setTotalTaskCount] = useState(0);
-  const [todayReminderCount, setTodayReminderCount] = useState(0);
-  const [totalReminderCount, setTotalReminderCount] = useState(0);
-
-  useEffect(() => {
-    const savedTasks = localStorage.getItem("wangcorp_tasks");
-    const savedReminders = localStorage.getItem("wangcorp_reminders");
-
-    if (savedTasks) {
-      const tasks: OfficeTask[] = JSON.parse(savedTasks);
-
-      const activeTasks = tasks.filter((task) => task.status !== "Completed");
-      const todayTasks = tasks.filter((task) => task.status === "Today");
-
-      setTodayTaskCount(todayTasks.length);
-      setTotalTaskCount(activeTasks.length);
-    }
-
-    if (savedReminders) {
-      const reminders: OfficeReminder[] = JSON.parse(savedReminders);
-
-      const activeReminders = reminders.filter(
-        (reminder) => reminder.status !== "Completed"
-      );
-
-      const todayReminders = reminders.filter(
-        (reminder) => reminder.status === "Today"
-      );
-
-      setTodayReminderCount(todayReminders.length);
-      setTotalReminderCount(activeReminders.length);
-    }
-  }, []);
-
+export default async function OfficePage({ params }: OfficePageProps) {
+  const { locale } = await params;
+  const access = await verifyOfficeAccess();
+  const canManage = access.ok && access.account.permissions.includes("account_admin");
+  const [requests, companies, documents, approvals] = await Promise.all([
+    getOfficeApi<Record<string, unknown>[]>("/office/requests"),
+    getOfficeApi<Record<string, unknown>[]>("/companies"),
+    getOfficeApi<Record<string, unknown>[]>("/documents"),
+    canManage
+      ? getOfficeApi<Record<string, unknown>[]>("/office/approvals")
+      : Promise.resolve({ ok: true as const, data: [] })
+  ]);
+  const pendingApprovals = approvals.ok
+    ? approvals.data.filter((record) => record.status === "Pending Review" || record.status === "Partner Review").length
+    : 0;
   return (
-    <OfficeLayout title="Wang Corp Office" label="Dashboard">
+    <OfficeLayout title="Wang Corp Workspace" label="Live Dashboard">
       <section className="office-summary-grid">
-        <div className="office-stat-card">
-          <span>Today’s Tasks</span>
-          <strong>{todayTaskCount}</strong>
-          <p>
-            {todayTaskCount === 0
-              ? "No active tasks for today."
-              : "Tasks waiting for today."}
-          </p>
-        </div>
-
-        <div className="office-stat-card">
-          <span>Total Active Tasks</span>
-          <strong>{totalTaskCount}</strong>
-          <p>Open work items across the office.</p>
-        </div>
-
-        <div className="office-stat-card">
-          <span>Today’s Reminders</span>
-          <strong>{todayReminderCount}</strong>
-          <p>
-            {todayReminderCount === 0
-              ? "No reminders scheduled for today."
-              : "Reminders waiting for today."}
-          </p>
-        </div>
-
-        <div className="office-stat-card">
-          <span>Total Active Reminders</span>
-          <strong>{totalReminderCount}</strong>
-          <p>Open reminders across the office.</p>
-        </div>
-
-        <div className="office-stat-card">
-          <span>Mail</span>
-          <strong>Mail Center</strong>
-          <p>Secure company inbox inside Office.</p>
-        </div>
-
-        <div className="office-stat-card">
-          <span>AI Assistant</span>
-          <strong>Ready</strong>
-          <p>Draft and translation tools planned.</p>
-        </div>
+        <div className="office-stat-card"><span>Open requests</span><strong>{requests.ok ? requests.data.filter((item) => item.status !== "Archived").length : "—"}</strong><p>Active business requests.</p></div>
+        <div className="office-stat-card"><span>Companies</span><strong>{companies.ok ? companies.data.length : "—"}</strong><p>Shared directory records.</p></div>
+        <div className="office-stat-card"><span>Documents</span><strong>{documents.ok ? documents.data.length : "—"}</strong><p>Accessible cloud files.</p></div>
+        {canManage && <div className="office-stat-card"><span>Pending approvals</span><strong>{pendingApprovals}</strong><p>Registrations awaiting review.</p></div>}
       </section>
 
       <section className="office-content-grid">
         <div className="office-panel">
-          <div className="office-panel-header">
-            <h2>Quick Actions</h2>
-          </div>
-
-          <div className="office-actions">
-            <Link href={`/${locale}/office/mail`}>Open Mail Center</Link>
-
-            <Link href={`/${locale}/office/ai`}>Draft Email Reply</Link>
-            <Link href={`/${locale}/office/tasks`}>Create Task</Link>
-            <Link href={`/${locale}/office/reminders`}>Add Reminder</Link>
-            <Link href={`/${locale}/office/rfqs`}>Create RFQ Note</Link>
+          <div className="office-panel-header"><div><h2>Needs attention</h2><p className="office-panel-subtitle">Items currently waiting for personnel action.</p></div></div>
+          <div className="office-dashboard-list">
+            <Link href={`/${locale}/office/requests`}><span>Open requests</span><strong>{requests.ok ? requests.data.filter((item) => item.status !== "Archived").length : "—"}</strong></Link>
+            {canManage && <Link href={`/${locale}/office/approvals`}><span>Account approvals</span><strong>{pendingApprovals}</strong></Link>}
+            <Link href={`/${locale}/office/notifications`}><span>All notifications</span><strong>Open</strong></Link>
           </div>
         </div>
-
         <div className="office-panel">
-          <div className="office-panel-header">
-            <h2>Office Status</h2>
-          </div>
-
-          <div className="office-profile">
-            <p>
-              <strong>Mail:</strong> Secure internal Mail Center
-            </p>
-            <p>
-              <strong>AI:</strong> Assistant module planned
-            </p>
-            <p>
-              <strong>Tasks:</strong> Local task system active
-            </p>
-            <p>
-              <strong>Reminders:</strong> Local reminder system active
-            </p>
+          <div className="office-panel-header"><div><h2>Quick access</h2><p className="office-panel-subtitle">Frequently used company tools.</p></div></div>
+          <div className="office-actions office-dashboard-actions">
+            <Link href={`/${locale}/office/mail`}>Mail</Link>
+            <Link href={`/${locale}/office/chat`}>Messages</Link>
+            <Link href={`/${locale}/office/companies`}>Companies</Link>
+            <Link href={`/${locale}/office/projects`}>Projects</Link>
+            <Link href={`/${locale}/office/documents`}>Documents</Link>
+            <Link href={`/${locale}/office/settings`}>Settings</Link>
           </div>
         </div>
-
-        <div className="office-panel office-wide-panel">
-          <div className="office-panel-header">
-            <h2>Upcoming Work</h2>
-            <Link href={`/${locale}/office/tasks`}>Add Task</Link>
-          </div>
-
-          <div className="office-empty-state">
-            The dashboard now reads saved tasks and reminders from localStorage.
-            Quick actions are connected to Tasks, Reminders, AI, and RFQ tools.
-          </div>
+        <div className="office-panel office-wide-panel office-wanda-hint">
+          <div><span>Wanda</span><strong>Need help with this workspace?</strong><p>Open Wanda from the lower-right corner. She receives the current page context.</p></div>
+          <Link href={`/${locale}/office/chat`}>Open messages</Link>
         </div>
       </section>
     </OfficeLayout>

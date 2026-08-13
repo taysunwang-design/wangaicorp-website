@@ -2,6 +2,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin();
 
-const nextConfig = {};
+const nextConfig = {
+  allowedDevOrigins: ["192.168.1.103"],
+};
 
 export default withNextIntl(nextConfig);

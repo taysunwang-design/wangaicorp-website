@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import type {
   FinanceRecord,
   FinanceRecordScope,
@@ -113,8 +113,6 @@ export default function FinanceWorkspaceClient({
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [mutationError, setMutationError] = useState("");
   const [updatingRecordId, setUpdatingRecordId] = useState<string | null>(null);
-
-  useEffect(() => setRecords(initialRecords), [initialRecords]);
 
   async function refreshRecords() {
     setIsRefreshing(true);

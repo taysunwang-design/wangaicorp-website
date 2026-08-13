@@ -16,12 +16,6 @@ type HolidayNotice = {
 };
 
 const worldClockCountryCode = "CN";
-const worldClockCountryLabels = {
-  en: "China",
-  tr: "Çin",
-  zh: "中国",
-};
-
 const countryLabels: Record<string, { en: string; tr: string; zh: string }> = {
   CN: { en: "China", tr: "Çin", zh: "中国" },
   TR: { en: "Türkiye", tr: "Türkiye", zh: "土耳其" },
@@ -47,16 +41,36 @@ const timeZoneToCountryCode: Record<string, string> = {
 const labels = {
   en: {
     upcoming: "Upcoming",
+    loading: "Checking upcoming business holidays…",
     noHoliday: "No upcoming business holiday",
   },
   tr: {
     upcoming: "Yaklaşan",
+    loading: "Yaklaşan resmi tatiller kontrol ediliyor…",
     noHoliday: "Yaklaşan resmi tatil yok",
   },
   zh: {
     upcoming: "即将到来",
+    loading: "正在查询即将到来的商务假日…",
     noHoliday: "暂无即将到来的商务假日",
   },
+};
+
+const fixedHolidayFallbacks: Record<string, Array<Omit<Holiday, "localName">>> = {
+  CN: [
+    { date: "01-01", name: "New Year's Day" },
+    { date: "05-01", name: "Labour Day" },
+    { date: "10-01", name: "National Day" },
+  ],
+  TR: [
+    { date: "01-01", name: "New Year's Day" },
+    { date: "04-23", name: "National Sovereignty and Children's Day" },
+    { date: "05-01", name: "Labour and Solidarity Day" },
+    { date: "05-19", name: "Commemoration of Atatürk, Youth and Sports Day" },
+    { date: "07-15", name: "Democracy and National Unity Day" },
+    { date: "08-30", name: "Victory Day" },
+    { date: "10-29", name: "Republic Day" },
+  ],
 };
 
 function getLang(locale: string) {
@@ -87,15 +101,27 @@ function getCountryLabel(countryCode: string, lang: "en" | "tr" | "zh") {
 }
 
 async function fetchHolidays(countryCode: string, year: number) {
-  const response = await fetch(
-    `https://date.nager.at/api/v3/PublicHolidays/${year}/${countryCode}`
-  );
+  try {
+    const response = await fetch(
+      `https://date.nager.at/api/v3/PublicHolidays/${year}/${countryCode}`
+    );
 
-  if (!response.ok) {
+    if (!response.ok) {
+      return [];
+    }
+
+    return (await response.json()) as Holiday[];
+  } catch {
     return [];
   }
+}
 
-  return (await response.json()) as Holiday[];
+function getFallbackHolidays(countryCode: string, year: number): Holiday[] {
+  return (fixedHolidayFallbacks[countryCode] || []).map((holiday) => ({
+    date: `${year}-${holiday.date}`,
+    name: holiday.name,
+    localName: holiday.name,
+  }));
 }
 
 export default function NavHolidayTicker() {
@@ -103,17 +129,18 @@ export default function NavHolidayTicker() {
   const lang = getLang(locale);
   const t = labels[lang];
 
-  const [visitorCountryCode, setVisitorCountryCode] = useState("CN");
-  const [notices, setNotices] = useState<HolidayNotice[]>([]);
+  const [visitorCountryCode] = useState(() => {
+    if (typeof window === "undefined") return "CN";
 
-  const year = useMemo(() => new Date().getFullYear(), []);
-
-  useEffect(() => {
     const visitorTimeZone =
       Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Shanghai";
 
-    setVisitorCountryCode(timeZoneToCountryCode[visitorTimeZone] || "CN");
-  }, []);
+    return timeZoneToCountryCode[visitorTimeZone] || "CN";
+  });
+  const [notices, setNotices] = useState<HolidayNotice[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const year = useMemo(() => new Date().getFullYear(), []);
 
   useEffect(() => {
     async function loadUpcomingHolidays() {
@@ -125,7 +152,15 @@ export default function NavHolidayTicker() {
 
       const results = await Promise.all(
         countryCodes.map(async (countryCode) => {
-          const holidays = await fetchHolidays(countryCode, year);
+          const remoteHolidays = await fetchHolidays(countryCode, year);
+          const holidays = [...remoteHolidays, ...getFallbackHolidays(countryCode, year)]
+            .filter(
+              (holiday, index, all) =>
+                all.findIndex(
+                  (candidate) =>
+                    candidate.date === holiday.date && candidate.name === holiday.name
+                ) === index
+            );
 
           const upcomingHoliday = holidays
             .filter((holiday) => holiday.date >= today)
@@ -145,13 +180,15 @@ export default function NavHolidayTicker() {
       );
 
       setNotices(results.filter(Boolean) as HolidayNotice[]);
+      setIsLoading(false);
     }
 
     loadUpcomingHolidays();
   }, [visitorCountryCode, year, lang]);
 
-  const text =
-    notices.length > 0
+  const text = isLoading
+    ? t.loading
+    : notices.length > 0
       ? `${t.upcoming}: ${notices
           .map(
             (notice) =>

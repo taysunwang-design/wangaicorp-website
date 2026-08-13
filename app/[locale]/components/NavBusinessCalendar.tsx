@@ -24,13 +24,18 @@ export default function NavBusinessCalendar() {
   const [today, setToday] = useState<Date | null>(null);
 
   useEffect(() => {
-    setToday(new Date());
+    const initialTimer = window.setTimeout(() => {
+      setToday(new Date());
+    }, 0);
 
-    const timer = setInterval(() => {
+    const timer = window.setInterval(() => {
       setToday(new Date());
     }, 60000);
 
-    return () => clearInterval(timer);
+    return () => {
+      window.clearTimeout(initialTimer);
+      window.clearInterval(timer);
+    };
   }, []);
 
   if (!today) return null;

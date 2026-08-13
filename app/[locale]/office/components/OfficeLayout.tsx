@@ -2,29 +2,15 @@
 
 import { useClerk, useUser } from "@clerk/nextjs";
 import { useRouter, useParams, usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import WandaWorkspaceAssistant from "../../components/WandaWorkspaceAssistant";
+import { officeModules } from "./officeModules";
 
 type OfficeLayoutProps = {
   children: React.ReactNode;
   title: string;
   label?: string;
 };
-
-const officeLinks = [
-  { label: "Dashboard", path: "/office" },
-  { label: "Mail Center", path: "/office/mail" },
-  { label: "Office Chat", path: "/office/chat" },
-  { label: "AI Assistant", path: "/office/ai" },
-  { label: "Tasks", path: "/office/tasks" },
-  { label: "Reminders", path: "/office/reminders" },
-  { label: "Personnel", path: "/office/personnel" },
-  { label: "Contacts", path: "/office/contacts" },
-  { label: "Projects", path: "/office/projects" },
-  { label: "RFQs", path: "/office/rfqs" },
-  { label: "Finance", path: "/office/finance" },
-  { label: "Documents", path: "/office/documents" },
-  { label: "Settings", path: "/office/settings" }
-];
 
 export default function OfficeLayout({
   children,
@@ -40,6 +26,25 @@ export default function OfficeLayout({
   const [isNavigationOpen, setIsNavigationOpen] = useState(false);
   const displayName = user?.fullName || user?.primaryEmailAddress?.emailAddress || "Personnel";
   const email = user?.primaryEmailAddress?.emailAddress || "";
+  const permissions = Array.isArray(user?.publicMetadata?.permissions)
+    ? user.publicMetadata.permissions
+    : [];
+  const canManageAccounts = permissions.includes("account_admin");
+  const visibleGroups = (["Workspace", "Operations", "Management"] as const)
+    .map((group) => ({
+      group,
+      links: officeModules.filter(
+        (module) =>
+          module.group === group &&
+          (!module.managementOnly || canManageAccounts)
+      )
+    }))
+    .filter(({ links }) => links.length > 0);
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("wangcorp-office-theme");
+    document.documentElement.dataset.officeTheme = savedTheme === "light" ? "light" : "dark";
+  }, []);
 
   async function handleLogout() {
     await signOut({ redirectUrl: `/${locale}/login` });
@@ -77,23 +82,38 @@ export default function OfficeLayout({
         </div>
 
         <nav className="office-nav">
-          {officeLinks.map((link) => {
-            const fullPath = `/${locale}${link.path}`;
-            const isActive = pathname === fullPath;
+          {visibleGroups.map(({ group, links }) => (
+            <details
+              className="office-nav-group"
+              key={group}
+              open={
+                group === "Workspace" ||
+                links.some((link) => pathname === `/${locale}${link.path}`)
+              }
+            >
+              <summary className="office-nav-group-label">{group}</summary>
+              <div className="office-nav-group-links">
+              {links.map((link) => {
+                const fullPath = `/${locale}${link.path}`;
+                const isActive = pathname === fullPath;
 
-            return (
-              <button
-                key={link.path}
-                className={isActive ? "office-nav-active" : ""}
-                onClick={() => {
-                  setIsNavigationOpen(false);
-                  router.push(fullPath);
-                }}
-              >
-                {link.label}
-              </button>
-            );
-          })}
+                return (
+                  <button
+                    key={link.path}
+                    className={isActive ? "office-nav-active" : ""}
+                    title={link.description}
+                    onClick={() => {
+                      setIsNavigationOpen(false);
+                      router.push(fullPath);
+                    }}
+                  >
+                    {link.label}
+                  </button>
+                );
+              })}
+              </div>
+            </details>
+          ))}
         </nav>
 
       </aside>
@@ -118,6 +138,8 @@ export default function OfficeLayout({
 
         {children}
       </section>
+
+      <WandaWorkspaceAssistant roleLabel="Personnel" />
     </main>
   );
 }

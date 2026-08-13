@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import Navbar from "../components/Navbar";
+import WandaWorkspaceAssistant from "../components/WandaWorkspaceAssistant";
 
 export default function PortalPage() {
   const t = useTranslations("Portal");
@@ -56,6 +57,8 @@ export default function PortalPage() {
           </div>
         </section>
       </main>
+
+      <WandaWorkspaceAssistant roleLabel="External workspace" />
     </>
   );
 }

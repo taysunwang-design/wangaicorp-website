@@ -78,14 +78,18 @@ export default function OfficeRemindersPage() {
   });
 
   useEffect(() => {
-    const savedReminders = localStorage.getItem("wangcorp_reminders");
+    const timer = window.setTimeout(() => {
+      const savedReminders = localStorage.getItem("wangcorp_reminders");
 
-    if (savedReminders) {
-      setReminders(JSON.parse(savedReminders));
-    } else {
-      setReminders(defaultReminders);
-      localStorage.setItem("wangcorp_reminders", JSON.stringify(defaultReminders));
-    }
+      if (savedReminders) {
+        setReminders(JSON.parse(savedReminders));
+      } else {
+        setReminders(defaultReminders);
+        localStorage.setItem("wangcorp_reminders", JSON.stringify(defaultReminders));
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   function saveReminders(nextReminders: OfficeReminder[]) {

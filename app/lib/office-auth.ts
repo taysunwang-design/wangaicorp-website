@@ -68,6 +68,12 @@ export const verifyClientPortalAccess = cache(function verifyClientPortalAccess(
   return verifyWorkspaceAccess(["client"]);
 });
 
+export const verifyExternalWorkspaceAccess = cache(
+  function verifyExternalWorkspaceAccess() {
+    return verifyWorkspaceAccess(["client", "supplier", "trader"]);
+  }
+);
+
 export const verifyApprovedWorkspaceAccess = cache(function verifyApprovedWorkspaceAccess() {
   return verifyWorkspaceAccess(["personnel", "client", "supplier", "trader"]);
 });

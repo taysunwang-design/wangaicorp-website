@@ -82,14 +82,18 @@ export default function OfficeTasksPage() {
   });
 
   useEffect(() => {
-    const savedTasks = localStorage.getItem("wangcorp_tasks");
+    const timer = window.setTimeout(() => {
+      const savedTasks = localStorage.getItem("wangcorp_tasks");
 
-    if (savedTasks) {
-      setTasks(JSON.parse(savedTasks));
-    } else {
-      setTasks(defaultTasks);
-      localStorage.setItem("wangcorp_tasks", JSON.stringify(defaultTasks));
-    }
+      if (savedTasks) {
+        setTasks(JSON.parse(savedTasks));
+      } else {
+        setTasks(defaultTasks);
+        localStorage.setItem("wangcorp_tasks", JSON.stringify(defaultTasks));
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   function saveTasks(nextTasks: OfficeTask[]) {
