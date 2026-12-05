@@ -5224,14 +5224,20 @@ html[data-office-theme="light"] .office-wanda-hint p {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 18px;
+  gap: 28px;
 }
 
 .nav-collapsible .nav-widget-wrap {
-  flex: 1 1 470px;
-  min-width: 330px;
-  margin-left: 22px;
+  flex: none;
+  margin-left: 42px;
   margin-right: auto;
+}
+
+@media (width > 900px) {
+  .nav-holiday-ticker {
+    /* Let the clocks set the width of their holiday caption. */
+    contain: inline-size;
+  }
 }
 
 .nav-collapsible .nav-widget-group {
@@ -5246,7 +5252,7 @@ html[data-office-theme="light"] .office-wanda-hint p {
 
 .nav-main-links {
   flex: 0 0 auto;
-  gap: 19px;
+  gap: 28px;
   font-size: 0.95rem;
   color: rgba(255, 255, 255, 0.84);
 }
@@ -5262,8 +5268,8 @@ html[data-office-theme="light"] .office-wanda-hint p {
 
 .nav-persistent-actions {
   flex: 0 0 auto;
-  gap: 14px;
-  margin-left: 20px;
+  gap: 28px;
+  margin-left: 28px;
 }
 
 .nav-persistent-actions .login-button {
@@ -5284,13 +5290,16 @@ html[data-office-theme="light"] .office-wanda-hint p {
   color: #dbe9df;
 }
 
-@media (min-width: 1501px) and (max-width: 1760px) {
+@media (900px < width <= 1560px) {
   .navbar {
     padding: 0 36px;
   }
 
+  .nav-collapsible {
+    gap: 16px;
+  }
+
   .nav-collapsible .nav-widget-wrap {
-    min-width: 310px;
     margin-left: 18px;
   }
 
@@ -5300,6 +5309,7 @@ html[data-office-theme="light"] .office-wanda-hint p {
   }
 
   .nav-persistent-actions {
+    gap: 14px;
     margin-left: 16px;
   }
 }
@@ -5321,7 +5331,70 @@ html[data-office-theme="light"] .office-wanda-hint p {
   white-space: nowrap;
 }
 
-@media (max-width: 1500px) {
+@media (900px < width <= 1330px) {
+  .navbar {
+    padding-inline: 16px;
+  }
+
+  .logo-text {
+    letter-spacing: 5px;
+  }
+
+  .nav-collapsible,
+  .nav-main-links,
+  .nav-persistent-actions {
+    gap: 10px;
+  }
+
+  .nav-collapsible .nav-widget-wrap,
+  .nav-persistent-actions {
+    margin-left: 10px;
+  }
+
+  .nav-mini-widget {
+    padding-inline: 5px;
+    gap: 4px;
+  }
+
+  .nav-account-name {
+    max-width: 72px;
+  }
+}
+
+@media (900px < width <= 1100px) {
+  .navbar {
+    padding-inline: 10px;
+  }
+
+  .logo-text {
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+  }
+
+  .nav-main-links {
+    font-size: 0.84rem;
+    gap: 6px;
+  }
+
+  .nav-mini-label {
+    font-size: 0.82rem;
+  }
+
+  .nav-mini-icon {
+    display: none;
+  }
+
+  .nav-account-name {
+    max-width: 44px;
+  }
+
+  .nav-account-control,
+  .nav-persistent-actions {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 900px) {
   .navbar {
     gap: 20px;
     padding: 0 28px;
@@ -5350,6 +5423,8 @@ html[data-office-theme="light"] .office-wanda-hint p {
     top: calc(100% + 10px);
     right: 24px;
     width: min(360px, calc(100vw - 48px));
+    max-height: calc(100dvh - 104px);
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -5376,6 +5451,8 @@ html[data-office-theme="light"] .office-wanda-hint p {
 
   .nav-collapsible.open .nav-widget-wrap {
     display: flex;
+    flex: none;
+    min-width: 0;
     align-items: stretch;
     gap: 10px;
     padding-bottom: 18px;
@@ -5439,21 +5516,28 @@ html[data-office-theme="light"] .office-wanda-hint p {
 @media (max-width: 560px) {
   .navbar {
     height: 72px;
-    gap: 10px;
+    gap: 6px;
     padding: 0 14px;
   }
 
   .logo-text {
     font-size: 0.75rem;
-    letter-spacing: 5px;
+    letter-spacing: clamp(3px, 1vw, 5px);
   }
 
   .nav-persistent-actions {
-    gap: 8px;
+    flex-shrink: 1;
+    min-width: 0;
+    gap: clamp(4px, 1.5vw, 8px);
     margin-left: 0;
   }
 
+  .nav-account-control {
+    min-width: 0;
+  }
+
   .nav-persistent-actions .login-button {
+    padding-inline: 10px;
     font-size: 0.82rem;
   }
 
