@@ -5284,7 +5284,7 @@ html[data-office-theme="light"] .office-wanda-hint p {
   color: #dbe9df;
 }
 
-@media (min-width: 1501px) and (max-width: 1760px) {
+@media (900px < width <= 1760px) {
   .navbar {
     padding: 0 36px;
   }
@@ -5321,7 +5321,40 @@ html[data-office-theme="light"] .office-wanda-hint p {
   white-space: nowrap;
 }
 
-@media (max-width: 1500px) {
+@media (900px < width <= 1350px) {
+  .navbar {
+    padding-inline: 16px;
+    gap: 12px;
+  }
+
+  .logo-text {
+    letter-spacing: 7px;
+  }
+
+  .nav-collapsible {
+    flex-direction: column-reverse;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .nav-collapsible .nav-widget-wrap {
+    flex: none;
+    min-width: 0;
+    max-width: 100%;
+    align-items: center;
+    margin: 0;
+  }
+
+  .nav-holiday-ticker {
+    max-width: 100%;
+  }
+
+  .nav-persistent-actions {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 900px) {
   .navbar {
     gap: 20px;
     padding: 0 28px;
@@ -5350,6 +5383,8 @@ html[data-office-theme="light"] .office-wanda-hint p {
     top: calc(100% + 10px);
     right: 24px;
     width: min(360px, calc(100vw - 48px));
+    max-height: calc(100dvh - 104px);
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -5376,6 +5411,8 @@ html[data-office-theme="light"] .office-wanda-hint p {
 
   .nav-collapsible.open .nav-widget-wrap {
     display: flex;
+    flex: none;
+    min-width: 0;
     align-items: stretch;
     gap: 10px;
     padding-bottom: 18px;
@@ -5439,21 +5476,28 @@ html[data-office-theme="light"] .office-wanda-hint p {
 @media (max-width: 560px) {
   .navbar {
     height: 72px;
-    gap: 10px;
+    gap: 6px;
     padding: 0 14px;
   }
 
   .logo-text {
     font-size: 0.75rem;
-    letter-spacing: 5px;
+    letter-spacing: clamp(3px, 1vw, 5px);
   }
 
   .nav-persistent-actions {
-    gap: 8px;
+    flex-shrink: 1;
+    min-width: 0;
+    gap: clamp(4px, 1.5vw, 8px);
     margin-left: 0;
   }
 
+  .nav-account-control {
+    min-width: 0;
+  }
+
   .nav-persistent-actions .login-button {
+    padding-inline: 10px;
     font-size: 0.82rem;
   }
 
