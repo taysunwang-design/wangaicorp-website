@@ -11,7 +11,11 @@ const intlMiddleware = createMiddleware({
 export default clerkMiddleware((_auth, request) => {
   const pathname = request.nextUrl.pathname;
 
-  if (pathname.startsWith("/api/") || pathname.startsWith("/__clerk/")) {
+  if (
+    pathname === "/app-ads.txt" ||
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/__clerk/")
+  ) {
     return NextResponse.next();
   }
 
