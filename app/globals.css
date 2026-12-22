@@ -4383,6 +4383,10 @@ a {
 
 /* RESPONSIVE PUBLIC NAVIGATION */
 
+.navbar {
+  gap: 20px;
+}
+
 .logo-text {
   flex: 0 0 auto;
   white-space: nowrap;
@@ -4398,7 +4402,7 @@ a {
 }
 
 .nav-collapsible .nav-widget-wrap {
-  margin-left: 24px;
+  margin-left: 0;
   margin-right: auto;
 }
 
@@ -4453,10 +4457,61 @@ a {
 
 @media (max-width: 1500px) {
   .navbar {
-    gap: 20px;
     padding: 0 28px;
   }
+}
 
+@media (1024px < width <= 1500px) {
+  .nav-collapsible {
+    gap: 16px;
+  }
+
+  .nav-main-links {
+    gap: 16px;
+    font-size: 0.9rem;
+  }
+}
+
+/* Reserve the links' natural width, then fit the clocks around localized labels and login. */
+@media (width > 1024px) {
+  .nav-collapsible .nav-widget-wrap {
+    container: clocks / inline-size;
+    flex: 1 1 460px;
+    max-width: 460px;
+  }
+
+  .nav-widget-group {
+    justify-content: center;
+  }
+
+  .nav-holiday-ticker-inner {
+    max-width: 100%;
+  }
+}
+
+@container clocks (width < 350px) {
+  .nav-widget-group {
+    flex-wrap: wrap;
+  }
+
+  .nav-holiday-ticker {
+    display: none;
+  }
+}
+
+@container clocks (width < 230px) {
+  .nav-mini-widget:nth-child(3) {
+    display: none;
+  }
+}
+
+@container clocks (width < 140px) {
+  .nav-widget-group {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
   .nav-collapsible {
     display: none;
   }
